@@ -434,8 +434,18 @@ def admin_legacy_redirect():
 
 
 # Razorpay keys (read from environment; do NOT hard-code secrets)
-RZP_KEY_ID = (os.environ.get("RZP_KEY_ID") or os.environ.get("RAZORPAY_KEY_ID") or "").strip()
-RZP_KEY_SECRET = (os.environ.get("RZP_KEY_SECRET") or os.environ.get("RAZORPAY_KEY_SECRET") or "").strip()
+RZP_KEY_ID = (
+    os.environ.get("RZP_KEY_ID")
+    or os.environ.get("RAZORPAY_KEY_ID")
+    or os.environ.get("RAZORPAY_LIVE_KEY_ID")
+    or ""
+).strip()
+RZP_KEY_SECRET = (
+    os.environ.get("RZP_KEY_SECRET")
+    or os.environ.get("RAZORPAY_KEY_SECRET")
+    or os.environ.get("RAZORPAY_LIVE_KEY_SECRET")
+    or ""
+).strip()
 rzp_client = razorpay.Client(auth=(RZP_KEY_ID, RZP_KEY_SECRET)) if RZP_KEY_ID and RZP_KEY_SECRET else None
 # Merchant UPI ID (VPA) - set via environment variable, e.g. MERCHANT_UPI=merchant@bank
 MERCHANT_UPI = os.environ.get("MERCHANT_UPI")
@@ -862,7 +872,9 @@ def get_config():
     return jsonify({
         "rzp_key_id": RZP_KEY_ID or "",
         "merchant_upi": MERCHANT_UPI or "",
-        "payment_configured": rzp_client is not None
+        "payment_configured": rzp_client is not None,
+        "key_id_configured": bool(RZP_KEY_ID),
+        "key_secret_configured": bool(RZP_KEY_SECRET)
     })
 
 
