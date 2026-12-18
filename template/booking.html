@@ -40,8 +40,8 @@
         <li>Please arrive at the pickup point 10 minutes before departure.</li>
         <li>Driver details and vehicle will be shared before the trip.</li>
         <li>Cancellations may attract charges as per policy.</li>
-        <li>Carry a valid ID proof during the journey.</li>
-        <li>Follow COVID-19 and safety guidelines.</li>
+        
+        
       </ul>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px">
@@ -121,7 +121,7 @@
       <div style="margin-top:12px;display:flex;align-items:center;gap:8px">
         <button id="confirmBooking" type="button" class="btn">Pay now</button>
         <button id="confirmUPI" type="button" class="btn" style="background:#0b8457">Pay with UPI</button>
-        <span style="margin-left:12px;color:#666;font-size:0.9rem">Powered by Razorpay</span>
+        <span style="margin-left:12px;color:#666;font-size:0.9rem"></span>
       </div>
       <div id="paymentStatus" role="status" aria-live="polite" style="display:none;margin-top:10px;padding:10px 12px;border-radius:6px;font-size:0.95rem"></div>
     </form>
@@ -170,16 +170,7 @@
       paymentStatus.style.color = isError ? '#a12622' : '#166534';
     }
 
-    fetch('/api/config')
-      .then(r => r.json())
-      .then(cfg => {
-        if (!cfg.payment_configured) {
-          showPaymentStatus('Online payment is temporarily unavailable. The Razorpay keys are not configured on the server.', true);
-          const payNow = document.getElementById('confirmBooking');
-          if (payNow) payNow.disabled = true;
-        }
-      })
-      .catch(() => {});
+  
 
     const params = new URLSearchParams(window.location.search);
     const amount = params.get('amount');
