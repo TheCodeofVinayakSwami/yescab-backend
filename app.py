@@ -434,8 +434,8 @@ def admin_legacy_redirect():
 
 
 # Razorpay keys (read from environment; do NOT hard-code secrets)
-RZP_KEY_ID = os.environ.get("RZP_KEY_ID")
-RZP_KEY_SECRET = os.environ.get("RZP_KEY_SECRET")
+RZP_KEY_ID = (os.environ.get("RZP_KEY_ID") or os.environ.get("RAZORPAY_KEY_ID") or "").strip()
+RZP_KEY_SECRET = (os.environ.get("RZP_KEY_SECRET") or os.environ.get("RAZORPAY_KEY_SECRET") or "").strip()
 rzp_client = razorpay.Client(auth=(RZP_KEY_ID, RZP_KEY_SECRET)) if RZP_KEY_ID and RZP_KEY_SECRET else None
 # Merchant UPI ID (VPA) - set via environment variable, e.g. MERCHANT_UPI=merchant@bank
 MERCHANT_UPI = os.environ.get("MERCHANT_UPI")
