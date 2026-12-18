@@ -861,7 +861,8 @@ def api_google_reviews():
 def get_config():
     return jsonify({
         "rzp_key_id": RZP_KEY_ID or "",
-        "merchant_upi": MERCHANT_UPI or ""
+        "merchant_upi": MERCHANT_UPI or "",
+        "payment_configured": rzp_client is not None
     })
 
 
@@ -974,4 +975,3 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     debug = os.environ.get("FLASK_DEBUG", "0") in ("1", "true", "True")
     app.run(debug=debug, host="0.0.0.0", port=port)
-    

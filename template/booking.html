@@ -123,6 +123,7 @@
         <button id="confirmUPI" type="button" class="btn" style="background:#0b8457">Pay with UPI</button>
         <span style="margin-left:12px;color:#666;font-size:0.9rem">Powered by Razorpay</span>
       </div>
+      <div id="paymentStatus" role="status" aria-live="polite" style="display:none;margin-top:10px;padding:10px 12px;border-radius:6px;font-size:0.95rem"></div>
     </form>
   </main>
 
@@ -158,6 +159,28 @@
 
   <script>
   document.addEventListener('DOMContentLoaded', function(){
+    const paymentStatus = document.getElementById('paymentStatus');
+
+    function showPaymentStatus(message, isError) {
+      if (!paymentStatus) return;
+      paymentStatus.textContent = message;
+      paymentStatus.style.display = 'block';
+      paymentStatus.style.background = isError ? '#fff1f0' : '#edf8f1';
+      paymentStatus.style.border = isError ? '1px solid #ffc7c2' : '1px solid #bfe3c7';
+      paymentStatus.style.color = isError ? '#a12622' : '#166534';
+    }
+
+    fetch('/api/config')
+      .then(r => r.json())
+      .then(cfg => {
+        if (!cfg.payment_configured) {
+          showPaymentStatus('Online payment is temporarily unavailable. The Razorpay keys are not configured on the server.', true);
+          const payNow = document.getElementById('confirmBooking');
+          if (payNow) payNow.disabled = true;
+        }
+      })
+      .catch(() => {});
+
     const params = new URLSearchParams(window.location.search);
     const amount = params.get('amount');
     if (amount !== null) {
@@ -268,7 +291,15 @@
         });
         if (!res.ok) {
           const er = await res.json().catch(()=>({error: res.status}));
-          alert('Failed to create order: ' + (er.error || res.status));
+          const message = 'Payment could not be started: ' + (er.error || res.status);
+          const paymentStatus = document.getElementById('paymentStatus');
+          if (paymentStatus) {
+            paymentStatus.textContent = message;
+            paymentStatus.style.display = 'block';
+            paymentStatus.style.background = '#fff1f0';
+            paymentStatus.style.border = '1px solid #ffc7c2';
+            paymentStatus.style.color = '#a12622';
+          }
           return;
         }
         const payload = await res.json();
