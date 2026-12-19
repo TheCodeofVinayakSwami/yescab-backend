@@ -41,6 +41,32 @@ class FakeConn:
 
 
 class BookingPersistenceTests(unittest.TestCase):
+    def test_create_order_returns_public_key_with_order(self):
+        client = app_module.app.test_client()
+        razorpay_client = unittest.mock.Mock()
+        razorpay_client.order.create.return_value = {
+            "id": "order_test123",
+            "amount": 120000,
+            "currency": "INR",
+        }
+
+        with patch.object(app_module, "rzp_client", razorpay_client), \
+             patch.object(app_module, "RZP_KEY_ID", "rzp_test_public"), \
+             patch.object(app_module, "upsert_booking_record", return_value={"id": 101}):
+            response = client.post("/api/create_order", json={"amount": "1200"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["order"]["id"], "order_test123")
+        self.assertEqual(response.get_json()["rzp_key_id"], "rzp_test_public")
+
+    def test_create_order_rejects_zero_amount(self):
+        client = app_module.app.test_client()
+
+        response = client.post("/api/create_order", json={"amount": "0"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("greater than zero", response.get_json()["error"])
+
     def test_upsert_booking_record_creates_pending_record(self):
         cursor = FakeCursor(existing=False)
         conn = FakeConn(cursor)

@@ -620,6 +620,8 @@ def create_order():
         amount_paise = int(float(amount_rupees) * 100)  # Razorpay needs paise
     except Exception:
         return jsonify({"error":"invalid amount"}), 400
+    if amount_paise <= 0:
+        return jsonify({"error":"amount must be greater than zero"}), 400
 
     if not rzp_client:
         return jsonify({"error":"Razorpay keys not configured"}), 500
@@ -643,8 +645,9 @@ def create_order():
                 webhook_payload={"order_created": True, "order": order},
             )
         # Return order + pass-through booking summary (you may also store temporary record)
-        return jsonify({"order": order, "booking": body}), 200
+        return jsonify({"order": order, "booking": body, "rzp_key_id": RZP_KEY_ID}), 200
     except Exception as e:
+        logging.exception("Failed to create Razorpay order")
         return jsonify({"error": str(e)}), 500
 
 
